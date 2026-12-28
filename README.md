@@ -12,25 +12,29 @@ It helps you keep ranks, notes, currencies, login details, and account status or
 
 ![RankDB preview](docs/media/preview.gif)
 
-## Features
+## Primary features
 
-- Easy access copy Battletag button next to account name
-- Credential manager with autodelete from copy-paste. (Password and E-Mail, kept out of clipboard history, optionally protected with a master password)
-- Switch the Battle.net app to another account with one click (GitHub version only, needs Battle.net installed)
-- Track Tank, Damage, Support, and 6v6 ranks
-- Mark ranks as predicted (P) and track your placement match progress
-- Reset Rank button on actual full on rank reset. (resets all ranks for all accounts and keeps previous ranks, viewable from the toolbar; the latest reset can be undone)
-- Track Mythic Prisms, Overwatch Coins, Overwatch Credits, Competitive Points, and Legacy Points
-- Expandable and collapsable Account Groups (For the actual degenerates with 1million accounts)
-- Drag and drop accounts to reorder them or move them into groups
-- Sorting accounts by rank or currency regardless of groups (click on the role or currency icons to sort)
-- Move banned accounts and accounts that need SMS verification into their own sections
-- Export and import all your data in password-protected encrypted backups
-- Check for app updates from inside RankDB (checks on start, installs when you choose)
-- Privacy Mode (incase you stream the application and dont want everyone to see the Account names)
-- Game Dodge counter, log your dodged games to see how long the next comp-ban will be after dodging
-- Discord Rich Presence (Discord activity shows you using RankDB when its open)
-- Accent colour, UI scale and column toggles
+- **Account switching:** switch the Battle.net app to another account with one click. RankDB can even enter your saved password for you. (GitHub version only, needs Battle.net installed)
+- **Rank tracking:** Tank, Damage, Support and 6v6 ranks for all your accounts in one list, including predicted ranks (P) and placement match progress
+- **Credential manager:** copy your email and password with one click. They stay out of the clipboard history, get cleared from the clipboard automatically, and can be protected with a master password
+- **Account groups:** expandable and collapsible groups with drag and drop (for the actual degenerates with 1 million accounts)
+- **Sorting:** sort all accounts by rank or currency, regardless of groups (click on the role or currency icons)
+- **Rank reset:** reset all ranks at once when Overwatch does a full rank reset. Your past ranks are kept, and the latest reset can be undone
+- **Encrypted backups:** export and import all your data in one password-protected file
+
+## Secondary features
+
+- Copy a BattleTag with the button next to the account name
+- Share an account: copies its BattleTag, email and password together
+- Track Mythic Prisms, Overwatch Coins, Overwatch Credits, Competitive Points and Legacy Points
+- Notes and a country for each account
+- Separate sections for banned accounts and accounts that need SMS verification
+- Game dodge counter: log your dodged games to see how long the next comp ban will be
+- Privacy mode, in case you stream and don't want everyone to see your account names
+- Profile pictures and banners from your Overwatch profile (experimental)
+- Animated background designs, accent colour, UI scale and column toggles
+- Discord Rich Presence: shows that you're using RankDB while it's open
+- Update check on start; you choose when to install
 
 ## Windows Warning
 

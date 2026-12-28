@@ -1,12 +1,14 @@
 import { uiText } from "../text/index";
 import { memo, type CSSProperties } from "react";
-import { Copy, KeyRound, User } from "lucide-react";
+import { Check, Copy, KeyRound, LogIn, TriangleAlert, User } from "lucide-react";
 import { displayAccountName, formatCompactValue, type Account } from "../data/accounts";
 import { ICONS } from "../data/assets";
+import { switchAccount, useSwitchState, type SwitchState } from "../data/battlenet";
 import { copyBattletag, copySecret } from "../data/copy";
 import { profileImageUrl, useProfile } from "../data/profiles";
 import { renameAccount, setCurrency, useViewedReset } from "../data/rosterStore";
 import { useSettings } from "../data/settingsStore";
+import { showsSwitchButton } from "../data/switching";
 import { Glass } from "../glass/Glass";
 import { openAccountMenu } from "./AccountMenu";
 import { clearNew, startEditing, stopEditing, useIsEditing, useIsNew } from "./editing";
@@ -27,6 +29,10 @@ export const AccountRow = memo(function AccountRow({
   // The badge the rank picker is editing shows its draft.
   const edit = usePickerEdit(account.id);
   const { avatar, banner } = useProfileImages(account.id);
+  const credentialButtons = useSettings((settings) => settings.showCredentialButtons);
+  const switchButton = useSettings(showsSwitchButton);
+  // Nothing to play on a banned account.
+  const canSwitch = switchButton && account.status !== "banned";
   return (
     <div
       className="row"
@@ -40,8 +46,12 @@ export const AccountRow = memo(function AccountRow({
       }}
     >
       <Glass role="minor" className="lead">
-        {/* One outlined pill (like the Battletag button), split by the divider. */}
-        <span className="lead-pill">
+        {/* One outlined pill (like the Battletag button), split by the dividers. */}
+        {(canSwitch || credentialButtons) && (
+        <span className="lead-pill" data-without-switch={(switchButton && !canSwitch) || undefined}>
+          {canSwitch && <SwitchButton account={account} />}
+          {canSwitch && credentialButtons && <span className="lead-divider" />}
+          {credentialButtons && <>
           <button
             type="button"
             className="lead-button"
@@ -61,7 +71,9 @@ export const AccountRow = memo(function AccountRow({
           >
             <KeyRound size={20} strokeWidth={2.25} />
           </button>
+          </>}
         </span>
+        )}
       </Glass>
 
       <Glass role="minor" className="primary" tone="primary">
@@ -117,6 +129,38 @@ export const AccountRow = memo(function AccountRow({
     </div>
   );
 });
+
+const SWITCH_LABELS: Record<SwitchState, string> = {
+  ready: uiText("accountRows.switchAccount.ready"),
+  working: uiText("accountRows.switchAccount.working"),
+  current: uiText("accountRows.switchAccount.current"),
+  attention: uiText("accountRows.switchAccount.attention"),
+};
+
+/** Signs Battle.net in to this account; also shows which one it's signed in to. */
+function SwitchButton({ account }: { readonly account: Account }) {
+  const state = useSwitchState(account.id);
+  return (
+    <button
+      type="button"
+      className="lead-button switch-button"
+      data-state={state}
+      data-empty={!account.hasEmail || undefined}
+      aria-label={account.hasEmail ? SWITCH_LABELS[state] : uiText("accountRows.noEmailSaved")}
+      onClick={() => void switchAccount(account)}
+    >
+      {state === "working" ? (
+        <span className="switch-spinner" />
+      ) : state === "current" ? (
+        <Check size={21} strokeWidth={2.75} />
+      ) : state === "attention" ? (
+        <TriangleAlert size={20} strokeWidth={2.25} />
+      ) : (
+        <LogIn size={20} strokeWidth={2.25} />
+      )}
+    </button>
+  );
+}
 
 /** The Battletag; double-click (or the menu's Edit Battletag) edits it in place. */
 function AccountName({ account }: { readonly account: Account }) {

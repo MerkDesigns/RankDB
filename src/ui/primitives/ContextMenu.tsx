@@ -33,6 +33,11 @@ export interface MenuSubmenu {
   readonly disabled?: boolean;
 }
 
+/** Two items side by side, split by a line (copy email | copy password). */
+export interface MenuPair {
+  readonly pair: readonly [MenuItem, MenuItem];
+}
+
 /** A divider between groups of items. */
 export const MENU_DIVIDER = "divider" as const;
 /** A small muted heading over the items that follow, optionally with a value ("Last edit: …"). */
@@ -48,7 +53,7 @@ export interface MenuNote {
   /** Explanation behind an info icon on the block. */
   readonly hint?: string;
 }
-export type MenuEntry = MenuItem | MenuSubmenu | MenuSection | MenuNote | typeof MENU_DIVIDER;
+export type MenuEntry = MenuItem | MenuPair | MenuSubmenu | MenuSection | MenuNote | typeof MENU_DIVIDER;
 
 /** TaskMap's menu exit (motion.menuExit). */
 const EXIT_MS = 90;
@@ -198,6 +203,24 @@ export function ContextMenu({
     onSelect();
   };
 
+  const renderItem = (entry: MenuItem, nested: boolean) => (
+    <button
+      key={entry.key}
+      type="button"
+      role="menuitem"
+      className="context-menu-item"
+      data-tone={entry.tone}
+      disabled={entry.disabled}
+      onPointerEnter={nested ? undefined : (event) => {
+        pointer.current = { x: event.clientX, y: event.clientY };
+        hover(() => setSub(null));
+      }}
+      onClick={() => pick(entry.onSelect, entry.keepOpen)}
+    >
+      <entry.Icon size={16} strokeWidth={2.1} className="context-menu-icon" aria-hidden="true" />
+      <span className="context-menu-label">{entry.label}</span>
+    </button>
+  );
   const render = (list: readonly MenuEntry[], nested: boolean) =>
     list.map((entry, index) => {
       if (entry === MENU_DIVIDER) return <span key={`divider-${index}`} className="context-menu-divider" role="separator" />;
@@ -228,6 +251,15 @@ export function ContextMenu({
             </span>
             {entry.value && <span className="context-menu-note-value">{entry.value}</span>}
             {entry.detail && <span className="context-menu-note-detail">{entry.detail}</span>}
+          </span>
+        );
+      }
+      if ("pair" in entry) {
+        return (
+          <span key={`pair-${index}`} className="context-menu-pair" role="presentation">
+            {renderItem(entry.pair[0], nested)}
+            <span className="context-menu-pair-divider" aria-hidden="true" />
+            {renderItem(entry.pair[1], nested)}
           </span>
         );
       }
@@ -267,24 +299,7 @@ export function ContextMenu({
           </button>
         );
       }
-      const item = (
-        <button
-          key={entry.key}
-          type="button"
-          role="menuitem"
-          className="context-menu-item"
-          data-tone={entry.tone}
-          disabled={entry.disabled}
-          onPointerEnter={nested ? undefined : (event) => {
-            pointer.current = { x: event.clientX, y: event.clientY };
-            hover(() => setSub(null));
-          }}
-          onClick={() => pick(entry.onSelect, entry.keepOpen)}
-        >
-          <entry.Icon size={16} strokeWidth={2.1} className="context-menu-icon" aria-hidden="true" />
-          <span className="context-menu-label">{entry.label}</span>
-        </button>
-      );
+      const item = renderItem(entry, nested);
       if (!entry.aside) return item;
       const { aside } = entry;
       return (

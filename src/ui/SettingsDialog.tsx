@@ -3,11 +3,14 @@ import { version as appVersion } from "../../package.json";
 import { lockCredentials, openCredentialSecurity, useCredentialSecurity } from "../data/credentialSecurity";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  Blend,
   ClipboardClock,
   Columns3,
   Database,
   EyeOff,
   KeyRound,
+  LogIn,
+  UserRoundKey,
   CircleUserRound,
   ImageIcon,
   MessageSquareText,
@@ -39,6 +42,7 @@ import {
   PRIVACY_CHARS,
   settingsStore,
   DEFAULT_SETTINGS,
+  DESIGN_OPACITY,
   DESIGNS,
   type Design,
   nearestUiScale,
@@ -57,10 +61,14 @@ import { TextInput } from "./primitives/Field";
 import { Checkbox } from "./primitives/Checkbox";
 import { refreshProfiles, stopProfiles, useProfileSummary } from "../data/profiles";
 import { useRoster } from "../data/rosterStore";
+import { countSecretClick, SECRET_DESIGNS } from "../data/secretDesigns";
+import { switchingAvailable } from "../data/switching";
 import { startDataTransfer } from "./DataTransferDialog";
 import { DESIGN_BACKDROPS } from "../glass/designs";
 import { resolveBackdrop } from "../glass/backdrops";
+import { Slider } from "./primitives/Slider";
 import { ambientSnapshot } from "../glass/ambientField";
+import { sceneSnapshot } from "../glass/sceneField";
 import { useLab } from "../lab/store";
 
 type Tab = "visuals" | "data" | "misc";
@@ -93,9 +101,19 @@ export function SettingsDialog() {
         {tab === "misc" && <MiscTab />}
       </SettingsBody>
       {tab === "misc" && <MiscActions />}
-      <div className="settings-footer">{uiText("settings.footer.author", { version: appVersion })}</div>
+      <div className="settings-footer">
+        {uiText("settings.footer.madeBy")} <span onClick={(event) => clickAuthor(event.timeStamp)}>{uiText("settings.footer.author")}</span>{" "}
+        {uiText("settings.footer.version", { version: appVersion })}
+      </div>
     </Dialog>
   );
+}
+
+/** The easter egg on "Merk" (data/secretDesigns.ts). Nothing hints at it, on purpose. */
+function clickAuthor(time: number) {
+  if (!countSecretClick(time) || settingsStore.get().secretDesigns) return;
+  settingsStore.set({ secretDesigns: true });
+  showToast({ tone: "success", title: uiText("settings.designs.unlocked.title"), message: uiText("settings.designs.unlocked.message") });
 }
 
 /** The scrolling tab content; its islands morph at the scroll edges, as in TaskMap. */
@@ -127,6 +145,7 @@ function SettingsBody({ children }: { readonly children: ReactNode }) {
 /* ---------- Tabs ---------- */
 
 function VisualsTab() {
+  const showSwitchButton = useSettings((settings) => settings.showSwitchButton);
   const showCredentialButtons = useSettings((settings) => settings.showCredentialButtons);
   const showCurrency = useSettings((settings) => settings.showCurrency);
   const showSixV6 = useSettings((settings) => settings.showSixV6);
@@ -135,6 +154,15 @@ function VisualsTab() {
   return (
     <div className="settings-stack">
       <Island heading={uiText("settings.sections.columns")} icon={<Columns3 size={14} strokeWidth={2.2} />}>
+        {switchingAvailable() && (
+          <ToggleRow
+            icon={<LogIn size={17} strokeWidth={2.2} />}
+            label={uiText("settings.switchButton.label")}
+            description={uiText("settings.switchButton.description")}
+            checked={showSwitchButton}
+            onChange={(checked) => settingsStore.set({ showSwitchButton: checked })}
+          />
+        )}
         <ToggleRow
           icon={<KeyRound size={17} strokeWidth={2.2} />}
           label={uiText("settings.credentialButtons.label")}
@@ -178,6 +206,22 @@ function VisualsTab() {
       <AppearanceIsland />
       <DesignsIsland />
     </div>
+  );
+}
+
+/** Whether a switch may also enter the saved password (data/battlenet.ts). */
+function SwitchingIsland() {
+  const signInAutomatically = useSettings((settings) => settings.signInAutomatically);
+  return (
+    <Island heading={uiText("settings.sections.switching")} icon={<LogIn size={14} strokeWidth={2.2} />}>
+      <ToggleRow
+        icon={<UserRoundKey size={17} strokeWidth={2.2} />}
+        label={uiText("settings.signInAutomatically.label")}
+        description={uiText("settings.signInAutomatically.description")}
+        checked={signInAutomatically}
+        onChange={(checked) => settingsStore.set({ signInAutomatically: checked })}
+      />
+    </Island>
   );
 }
 
@@ -242,31 +286,61 @@ function ProfilesIsland() {
   );
 }
 
-const DESIGN_LABELS: Record<Design, string> = { flat: uiText("settings.designs.flat"), haze: uiText("settings.designs.haze") };
+const DESIGN_LABELS: Record<Design, string> = {
+  flat: uiText("settings.designs.flat"),
+  haze: uiText("settings.designs.haze"),
+  aurora: uiText("settings.designs.aurora"),
+  embers: uiText("settings.designs.embers"),
+  "ow1-blue": uiText("settings.designs.ow1Blue"),
+  "ow1-violet": uiText("settings.designs.ow1Violet"),
+};
 
 /** Pick the scene behind the app; each choice is a small still of its backdrop (glass/designs.ts). */
 function DesignsIsland() {
   const design = useSettings((settings) => settings.design);
+  const opacity = useSettings((settings) => settings.designOpacity);
+  const unlocked = useSettings((settings) => settings.secretDesigns);
+  // Flat has nothing to fade.
+  const flat = design === "flat";
   return (
     <Island heading={uiText("settings.sections.designs")} icon={<Layers size={14} strokeWidth={2.2} />}>
       <div className="settings-designs" role="radiogroup" aria-label={uiText("settings.sections.designs")}>
-        {DESIGNS.map((option) => (
+        {DESIGNS.filter((option) => unlocked || option === design || !SECRET_DESIGNS.includes(option)).map((option) => (
           <button key={option} type="button" role="radio" aria-checked={design === option} className="settings-design" onClick={() => settingsStore.set({ design: option })}>
             <span className="settings-design-label">{DESIGN_LABELS[option]}</span>
             <DesignPreview design={option} />
           </button>
         ))}
       </div>
+      <Row
+        icon={<Blend size={17} strokeWidth={2.2} />}
+        label={uiText("settings.designOpacity.label")}
+        disabled={flat}
+        control={
+          <Slider
+            {...DESIGN_OPACITY}
+            value={opacity}
+            label={uiText("settings.designOpacity.label")}
+            valueText={uiText("settings.designOpacity.value", { percent: opacity })}
+            disabled={flat}
+            onChange={(value) => settingsStore.set({ designOpacity: value })}
+          />
+        }
+      />
     </Island>
   );
 }
 
-/** Flat is its colour; Haze is a still image of the ambient field at the window's shape. */
+/** Flat is its colour; the others are a still image of their field (Haze at the window's shape). */
 function DesignPreview({ design }: { readonly design: Design }) {
   const backdrop = DESIGN_BACKDROPS[design];
   const base = useLab((state) => resolveBackdrop(backdrop, state.backdropColor).base);
   const ambient = useLab((state) => state.ambient);
-  const image = useMemo(() => (backdrop === "ambient" ? ambientSnapshot(ambient, base) : null), [backdrop, ambient, base]);
+  const image = useMemo(() => {
+    const { field } = resolveBackdrop(backdrop, base);
+    if (!field || field === "smoke") return null;
+    return field === "ambient" ? ambientSnapshot(ambient, base) : sceneSnapshot(field, base);
+  }, [backdrop, ambient, base]);
   return (
     <span className="settings-design-preview" style={{ backgroundColor: base }}>
       {image && <img src={image} alt="" draggable={false} />}
@@ -426,32 +500,7 @@ function MiscTab() {
 
   return (
     <div className="settings-stack settings-stack-fill">
-      <Island heading={uiText("settings.sections.privacy")} icon={<Shield size={14} strokeWidth={2.2} />}>
-        <ToggleRow
-          icon={<EyeOff size={17} strokeWidth={2.2} />}
-          label={uiText("settings.privacyMode.label")}
-          description={uiText("settings.privacyMode.description")}
-          checked={privacyMode}
-          onChange={(checked) => settingsStore.set({ privacyMode: checked })}
-        />
-        <Row
-          icon={<Shield size={17} strokeWidth={2.2} />}
-          label={uiText("settings.visibleCharacters.label")}
-          description={uiText("settings.visibleCharacters.description")}
-          disabled={!privacyMode}
-          control={
-            <Stepper
-              value={privacyChars === 0 ? uiText("settings.visibleCharacters.hidden") : String(privacyChars)}
-              decrementLabel={uiText("settings.visibleCharacters.decrease")}
-              incrementLabel={uiText("settings.visibleCharacters.increase")}
-              canDecrement={privacyMode && privacyChars > PRIVACY_CHARS.min}
-              canIncrement={privacyMode && privacyChars < PRIVACY_CHARS.max}
-              onDecrement={() => setChars(privacyChars - 1)}
-              onIncrement={() => setChars(privacyChars + 1)}
-            />
-          }
-        />
-      </Island>
+      {switchingAvailable() && <SwitchingIsland />}
       <Island>
         <Row
           icon={<ClipboardClock size={17} strokeWidth={2.2} />}
@@ -481,6 +530,32 @@ function MiscTab() {
         <ActivityTextRow disabled={!discordPresence} />
       </Island>
       <ProfilesIsland />
+      <Island heading={uiText("settings.sections.privacy")} icon={<Shield size={14} strokeWidth={2.2} />}>
+        <ToggleRow
+          icon={<EyeOff size={17} strokeWidth={2.2} />}
+          label={uiText("settings.privacyMode.label")}
+          description={uiText("settings.privacyMode.description")}
+          checked={privacyMode}
+          onChange={(checked) => settingsStore.set({ privacyMode: checked })}
+        />
+        <Row
+          icon={<Shield size={17} strokeWidth={2.2} />}
+          label={uiText("settings.visibleCharacters.label")}
+          description={uiText("settings.visibleCharacters.description")}
+          disabled={!privacyMode}
+          control={
+            <Stepper
+              value={privacyChars === 0 ? uiText("settings.visibleCharacters.hidden") : String(privacyChars)}
+              decrementLabel={uiText("settings.visibleCharacters.decrease")}
+              incrementLabel={uiText("settings.visibleCharacters.increase")}
+              canDecrement={privacyMode && privacyChars > PRIVACY_CHARS.min}
+              canIncrement={privacyMode && privacyChars < PRIVACY_CHARS.max}
+              onDecrement={() => setChars(privacyChars - 1)}
+              onIncrement={() => setChars(privacyChars + 1)}
+            />
+          }
+        />
+      </Island>
     </div>
   );
 }

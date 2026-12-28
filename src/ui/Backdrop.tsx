@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AmbientField } from "../glass/ambientField";
 import { blobCss, dotsCss, resolveBackdrop } from "../glass/backdrops";
 import { localViewport } from "../glass/engine";
-import { useSettings } from "../data/settingsStore";
+import { settingsStore, useSettings } from "../data/settingsStore";
 import { labStore, useLab } from "../lab/store";
 import { startAmbientField } from "../glass/ambientField";
+import { startSceneField } from "../glass/sceneField";
 import { startSmokeField } from "../glass/smokeField";
 import { dragRegion } from "../platform/window";
 
@@ -30,7 +31,7 @@ export function Backdrop() {
     return () => window.removeEventListener("resize", update);
   }, [zoom]);
 
-  // WebGL fields (smoke, ambient) draw themselves; tuning reaches them from the store without
+  // WebGL fields (smoke, ambient, the scenes) draw themselves; tuning reaches them from the store without
   // re-rendering React. Ambient draws on its depth layers (parallax), back to front.
   const field = useRef<HTMLCanvasElement>(null);
   const layers = useRef<HTMLCanvasElement[]>([]);
@@ -46,6 +47,10 @@ export function Backdrop() {
       const smoke = startSmokeField(canvas, labStore.get().smoke, base());
       update = () => smoke.set(labStore.get().smoke, base());
       destroy = smoke.destroy;
+    } else if (fieldKind !== "ambient") {
+      const scene = startSceneField(canvas, fieldKind, base());
+      update = () => scene.set(base());
+      destroy = scene.destroy;
     } else {
       const ambient = startAmbientField(layers.current, labStore.get().ambient, base());
       ambientField.current = ambient;
@@ -71,9 +76,19 @@ export function Backdrop() {
 
   useListScrollRange(ambientField, zoom, fieldKind);
 
+  // Settings → Designs → Opacity: written straight to the element, so dragging it renders nothing.
+  const element = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const apply = () => element.current?.style.setProperty("--design-opacity", String(settingsStore.get().designOpacity / 100));
+    apply();
+    const unsubscribe = settingsStore.subscribe(apply);
+    return () => void unsubscribe();
+  }, []);
+
   const longSide = Math.max(viewport.width, viewport.height);
   return (
     <div
+      ref={element}
       className="backdrop"
       data-animated={spec.animated || undefined}
       style={{

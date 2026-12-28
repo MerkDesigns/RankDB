@@ -1,10 +1,11 @@
+import type { SceneId } from "../glass/sceneField";
 import { uiText } from "../text/index";
 import { useSyncExternalStore } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { DEFAULT_TUNING, type RoleTuning, type Tuning } from "../glass/recipes";
 
 export type Strategy = "off" | "native" | "shared" | "shell" | "baked";
-export type BackdropId = "flat" | "dots" | "aurora" | "aurora-live" | "smoke" | "ambient";
+export type BackdropId = "flat" | "dots" | "aurora" | "aurora-live" | "smoke" | "ambient" | SceneId;
 export type RimMode = "exact" | "css" | "flat" | "off";
 /** native: Windows title bar · caption: buttons float in the top margin · rail: right-hand rail. */
 export type WindowChrome = "native" | "caption" | "rail";
@@ -223,6 +224,10 @@ export const BACKDROPS: readonly { id: BackdropId; label: string }[] = [
   { id: "aurora-live", label: uiText("labOptions.backdrops.auroraAnimated") },
   { id: "smoke", label: uiText("labOptions.backdrops.smoke") },
   { id: "ambient", label: uiText("labOptions.backdrops.ambient") },
+  { id: "borealis", label: uiText("labOptions.backdrops.borealis") },
+  { id: "embers", label: uiText("labOptions.backdrops.embers") },
+  { id: "ow1-blue", label: uiText("labOptions.backdrops.ow1Blue") },
+  { id: "ow1-violet", label: uiText("labOptions.backdrops.ow1Violet") },
 ];
 
 export const WINDOW_CHROMES: readonly { id: WindowChrome; label: string; note: string }[] = [

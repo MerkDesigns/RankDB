@@ -1,6 +1,6 @@
 # RankDB privacy policy
 
-Last updated: 12 November 2026
+Last updated: 28 December 2026
 
 RankDB is a desktop app for Windows that keeps track of your Overwatch accounts and their ranks.
 It is made by MerkDesigns. This policy explains what the app does with your data. In short:
@@ -27,8 +27,8 @@ They are encrypted with a backup password you pick. RankDB never uploads them.
 
 ## What RankDB sends over the internet
 
-RankDB only connects to the internet for the following. None of it includes your emails, passwords,
-notes or ranks.
+RankDB itself only connects to the internet for the following. None of it includes your emails,
+passwords, notes or ranks.
 
 1. **Update check** (the GitHub version only). RankDB asks GitHub
    (`github.com/MerkDesigns/RankDB`) whether a newer version exists and downloads it if you
@@ -49,18 +49,40 @@ notes or ranks.
 The button that opens Battle.net account management opens `account.battle.net` in your web
 browser; RankDB sends nothing with it.
 
+## Switching the Battle.net account (GitHub version only)
+
+The GitHub version can switch the Battle.net app on your PC to one of your accounts. The Microsoft
+Store version doesn't have this feature. It needs the Battle.net app, and it only happens when you
+click an account's switch button:
+
+- RankDB closes Battle.net, puts that account's email address first in Battle.net's own settings
+  file and starts Battle.net again. It keeps a copy of the settings file as it was before, next to
+  the original (`Battle.net.config.rankdb-backup`). Like the original, it contains the email
+  addresses Battle.net remembers.
+- If Battle.net asks for a login, RankDB enters the account's saved email address and password into
+  the Battle.net app's own login page. Battle.net then sends them to Blizzard, as if you had typed
+  them yourself, and [Blizzard's privacy policy](https://www.blizzard.com/legal/privacy) applies.
+  RankDB sends them nowhere itself.
+- You can stop RankDB from entering the password: turn off Settings → Misc → Sign in automatically.
+  Codes, captchas and Battle.net's terms are always left to you.
+
+To show which account Battle.net uses and whether signing in worked, RankDB reads Battle.net's
+settings and log files on your PC. Nothing from them is sent anywhere.
+
 ## What RankDB doesn't do
 
 - It doesn't collect analytics, usage statistics, crash reports or any personal information.
 - It doesn't share or sell your data. The developer has no way to see it.
-- It doesn't log in to Battle.net, Overwatch or any other service with your credentials.
+- It doesn't use your saved logins for anything except copying or exporting them when you ask and, in
+  the GitHub version, switching the Battle.net account when you click it (see above).
 
 ## Deleting your data
 
 Everything RankDB stores is on your PC. Uninstalling the Microsoft Store version deletes its data.
 For the GitHub version, uninstall RankDB and delete its `com.merkdesigns.rankdb.next` folders in
 `%APPDATA%` (your data, including downloaded profile images) and `%LOCALAPPDATA%` (the window's
-browser cache) to remove everything.
+browser cache) to remove everything. If you used account switching, also delete
+`Battle.net.config.rankdb-backup` in `%APPDATA%\Battle.net`.
 Backups you saved yourself aren't touched.
 
 ## Children

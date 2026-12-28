@@ -1,6 +1,7 @@
 import { uiText, rankName } from "../text/index";
 import { invoke } from "@tauri-apps/api/core";
 import { command } from "../data/backend";
+import { refreshCurrentAccount } from "../data/battlenet";
 import { ensureCredentialsUnlocked } from "../data/credentialSecurity";
 import { ExternalLink, Eye, EyeOff, KeyRound, UserRound, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -103,6 +104,7 @@ export function CredentialsDialog() {
     setState("saving");
     if (await setCredentials(accountId, email, password)) {
       showToast({ tone: "success", title: uiText("accountDialogs.credentials.saved") });
+      void refreshCurrentAccount();
       dialogs.close();
     } else {
       setState("ready");

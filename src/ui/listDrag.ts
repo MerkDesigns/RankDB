@@ -30,11 +30,14 @@ import {
  *   Escape (or a cancelled pointer) glides everything back. Off while a role sort is on.
  *
  * Everything moves by `translate`/`scale` on the existing elements; React re-renders only once,
- * with the new order, after the drop.
+ * with the new order, after the drop. The slides are Web Animations, not CSS transitions: starting
+ * a transition on the whole list each time the gap moved restyled it for up to 100 ms.
  */
 
 const DRAG_THRESHOLD = 6;
 const SLOT_MS = 190;
+/** easeOutQuart, as the held item's own transitions (controls.css). */
+const SLOT_EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
 const HELD_SCALE = 1.06;
 /** How long a row hovers a collapsed group's head before it would go in. */
 const INTO_DELAY_MS = 350;
@@ -116,6 +119,7 @@ function runDrag(
   /** A collapsed group's head being hovered, and since when (it takes over after the delay). */
   let hovering: { readonly target: Into; readonly since: number } | null = null;
   let spreadAt = -1;
+  const slides: Slides = new Map();
   let pointerY = down.clientY;
   let lastTime = 0;
   let frame = 0;
@@ -146,11 +150,8 @@ function runDrag(
       topLevel(content).forEach((child, index) => {
         const delta = ((before[index] ?? 0) - child.getBoundingClientRect().top) / scale;
         if (Math.abs(delta) < 0.5) return;
-        child.style.transition = "none";
-        child.style.translate = `0 ${delta}px`;
+        slides.set(child, { from: delta, to: delta, animation: null });
       });
-      content.getBoundingClientRect();
-      topLevel(content).forEach((child) => (child.style.transition = ""));
     }
     content.dataset.reordering = "";
     element.dataset.held = "";
@@ -185,7 +186,7 @@ function runDrag(
     if (nextSlot !== slot || gapAt !== spreadAt) {
       slot = nextSlot;
       spreadAt = gapAt;
-      shift(layout, gapAt, true);
+      shift(layout, slides, gapAt, true);
     }
   };
 
@@ -211,7 +212,7 @@ function runDrag(
     // The item glides into its gap (or home) and settles to its size, on the slot timing.
     const target = commit && slot ? landingOffset(layout, slot.index) : 0;
     // Neighbours close the spread (and, on cancel, the gap) while the item settles.
-    shift(layout, drop && slot && !into ? slot.index : layout.origin, false);
+    shift(layout, slides, drop && slot && !into ? slot.index : layout.origin, false);
     element.dataset.settling = "";
     element.style.translate = `0 ${commit && !into && slot ? target : 0}px`;
     element.style.scale = "1";
@@ -227,6 +228,7 @@ function runDrag(
       if (drop && item.kind === "group" && element.dataset.dragCollapsed !== undefined) setGroupCollapsed(item.id, true);
       if (drop) commitDrop(item, drop.destination, drop.before);
       // React re-renders with the new order before the next paint; the transforms go now.
+      for (const { animation } of slides.values()) animation?.cancel();
       for (const piece of layout!.pieces) piece.element.style.translate = "";
       element.style.translate = "";
       element.style.scale = "";
@@ -399,12 +401,40 @@ function nearestSlot(layout: Layout, top: number): Slot | null {
   return best;
 }
 
+/** Where a piece is sliding, in content pixels from its own place. */
+interface Slide {
+  readonly from: number;
+  readonly to: number;
+  /** Null: resting at `to`. */
+  readonly animation: Animation | null;
+}
+type Slides = Map<HTMLElement, Slide>;
+
+/**
+ * Slides a piece to `to` from wherever it is now, mid-slide included. The style holds the end
+ * value and the animation runs over it, so nothing is left to clean up when it ends.
+ */
+function slideTo(slides: Slides, element: HTMLElement, to: number) {
+  const slide = slides.get(element);
+  if ((slide?.to ?? 0) === to) return;
+  // The eased progress, from the animation's own clock: no style is read. Null once it has ended.
+  const progress = slide?.animation?.effect?.getComputedTiming().progress ?? 1;
+  const from = slide ? slide.from + (slide.to - slide.from) * progress : 0;
+  slide?.animation?.cancel();
+  element.style.translate = to === 0 ? "" : `0 ${to}px`;
+  const animation =
+    Math.abs(from - to) < 0.01
+      ? null
+      : element.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], { duration: SLOT_MS, easing: SLOT_EASE });
+  slides.set(element, { from, to, animation });
+}
+
 /**
  * Slides the pieces between the item's old place and slot `index` one step, opening the gap there.
  * With `spread`, the others also make room for the enlarged item (TaskMap's held spread): the
  * nearest move most, the first and last not at all, and each side's gaps stay equal.
  */
-function shift(layout: Layout, index: number, spread: boolean) {
+function shift(layout: Layout, slides: Slides, index: number, spread: boolean) {
   const { pieces, origin, step } = layout;
   const held = pieces[origin]!;
   const amount = spread ? ((held.bottom - held.top) * (HELD_SCALE - 1)) / 2 : 0;
@@ -423,7 +453,7 @@ function shift(layout: Layout, index: number, spread: boolean) {
     const side = display < above ? -amount * (above > 0 ? display / above : 0) : amount * (below > 0 ? (pieces.length - 2 - display) / below : 0);
     display += 1;
     const offset = slide + side;
-    piece.element.style.translate = Math.abs(offset) > 0.01 ? `0 ${offset}px` : "";
+    slideTo(slides, piece.element, Math.abs(offset) > 0.01 ? offset : 0);
   });
 }
 

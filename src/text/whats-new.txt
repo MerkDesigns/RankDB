@@ -1,26 +1,51 @@
+1.0.4
+
+# [GitHub only] New Feature: Account Switching
+Every account has a switch button now. Click it and RankDB restarts Battle.net with that account.
+If Battle.net asks for a login, RankDB enters your saved password for you. You can turn that off in Settings > Misc.
+If Battle.net wants a code or a captcha, you still have to do that yourself. The button shows a warning when that happens.
+
+Click the button next to an account and RankDB switches Battle.net to it. Battle.net closes and opens again, that's normal.
+
+The first time you use an account, you'll see the login window fill itself in. That's RankDB entering your saved password.
+
+# [GitHub only] Why is Account switching sometimes fast and sometimes slower?
+If Battle.net still remembers the account, it signs straight in, which takes about 5 seconds. If it doesn't, RankDB has to log in with your password, which takes about 10 seconds.
+
+As always, your credentials (emails and passwords) are only stored locally on your PC. RankDB only uses them to log in to Battle.net.
+
+# Copy email and password from the menu
+Rightclick an account and both are at the very top. You can hide/show the credential buttons in Settings > Visuals now.
+
+# New Designs
+Aurora and Embers are new in Settings > Visuals. There's also an opacity slider for the designs.
+
+# Bug Fix
+Fixed the lag when dragging accounts inside of groups. Opening and closing groups is smoother too.
+
 1.0.3
 
-Bug Fix
+# Bug Fix
 The window position and size are remembered when closing. A bug caused the window to grow taller on every reopen (lol)
 
 1.0.2
 
-New Experimental Feature: Your Cosmetics
+# New Experimental Feature: Your Cosmetics
 Turn it on in settings and using owapi.eu it downloads your banners and profile pictures using your battletags.
 The api is very limited so it has to wait between requests so it will take a bit if you have many accounts.
 Since this feature is unreliable it will remain experimental and some cosmetics/battletags might not work.
 
-New share account feature
+# New share account feature
 Rightclick Accounts and click on Share. It copies Battletag, E-mail and Password so you can paste it anywhere you want.
 
-RankDB Exports polished
+# RankDB Exports polished
 Exports now have .rankdb file extension and their own Icon.
 Might need to restart windows explorer if you cant see it yet.
 
-Custom Discord RPC Text
+# Custom Discord RPC Text
 You can Customize the text in your discord activity now.
 
-BugFixes / Changes: 
+# BugFixes / Changes: 
 - window resize should not make the bottom flicker
 - swiping toast notifications is not laggy anymore
 - changed undo rankreset icon to trash icon to avoid confusion
@@ -32,28 +57,28 @@ BugFixes / Changes:
 
 1.0.1
 
-Remembers the window
+# Remembers the window
 RankDB now opens where you closed it, at the same height.
 
 1.0.0
 
-A new RankDB
+# A new RankDB
 Rebuilt from the ground up, with a new design.
 
-Choose the apps look in the visual settings
+# Choose the apps look in the visual settings
 Currently only 2 designs, more coming soon.
 
-Choose if you want Encryption
+# Choose if you want Encryption
 Your old Database gets migrated and you can choose to encrypt the sensitive data like e-mails and password. You will need to enter your chosen password to copy your credentials.
 
-Rank history
+# Rank history
 You can now peek at your archived ranks from previous rank resets more easily. (new toolbar button)
 
-Placements Progress
+# Placements Progress
 Set placement match progress on predicted ranks.
 
-Drag Accounts into Groups
+# Drag Accounts into Groups
 previously it was only possible to put accounts into groups through the context menu.
 
-"SMS verification needed" Section
+# "SMS verification needed" Section
 Now besides the banned section you can also tag accounts as SMS locked in the Account info Tab.

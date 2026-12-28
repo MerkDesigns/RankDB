@@ -94,6 +94,8 @@ button {
   inset: 0;
   width: 100%;
   height: 100%;
+  /* Over the base colour (Settings → Designs → Opacity, set by Backdrop.tsx). Holds no glass. */
+  opacity: var(--design-opacity, 1);
   pointer-events: none;
 }
 
@@ -427,7 +429,7 @@ button {
   border-end-end-radius: inherit;
 }
 
-:root[data-show-credentials="false"] .row::before {
+:root[data-show-lead="false"] .row::before {
   border-radius: 13px;
 }
 
@@ -622,7 +624,7 @@ button {
 }
 
 /* Columns switched off in Settings: their header islands and row boxes go, the grid closes up. */
-:root[data-show-credentials="false"] .lead,
+:root[data-show-lead="false"] .lead,
 :root[data-show-sixv6="false"] :is(.island-flex, .sixv6),
 :root[data-show-currency="false"] :is(.island-values-a, .island-values-b, .credits) {
   display: none;
@@ -698,6 +700,9 @@ button {
   content-visibility: auto;
   contain-intrinsic-size: auto var(--row-h);
   overflow-clip-margin: 32px;
+  /* A layer per row: a row that moves (a drag, a group opening above it) or scrolls into view is not
+     repainted with the whole list. Rows out of view paint nothing, so they cost no memory. */
+  will-change: translate;
 }
 
 /* One rounded plate behind the whole row (under its islands, reaching halfway into the row gap):
@@ -805,6 +810,36 @@ button {
 .lead-button:hover {
   background-color: rgb(255 255 255 / 0.07);
   transition-duration: 90ms;
+}
+
+/* A banned row beside rows with a switch button: its credential buttons stay in their column. */
+.lead-pill[data-without-switch] {
+  width: calc(100% - 52px);
+  margin-inline: auto 3px;
+}
+
+.switch-button[data-state="current"] {
+  color: var(--accent);
+}
+
+.switch-button[data-state="attention"] {
+  color: var(--warning);
+}
+
+/* Only `rotate` moves (compositor), and only on the one row being switched to. */
+.switch-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgb(var(--accent-rgb) / 0.25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: switch-spin 900ms linear infinite;
+}
+
+@keyframes switch-spin {
+  to {
+    rotate: 1turn;
+  }
 }
 
 .lead-divider {

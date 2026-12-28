@@ -84,10 +84,10 @@ export function ListPlane({
   const strategy = useLab((state) => state.strategy);
   const radius = useLab((state) => state.tuning.minor.radius);
   const zoom = useSettings((settings) => settings.uiScale);
-  // The bars' shapes follow the Rows settings and the credential buttons (which round them less).
+  // The bars' shapes follow the Rows settings and the buttons before them (without any, they are rounded less).
   const plates = useLab((state) => state.rowPlates);
   const plateShape = useLab((state) => `${state.rowPlateRadius}:${state.rowPlateHeight}:${state.rowPlateOverhang}`);
-  const credentials = useSettings((settings) => settings.showCredentialButtons);
+  const lead = useSettings((settings) => `${settings.showSwitchButton}:${settings.showCredentialButtons}`);
   const planeRef = useRef<HTMLDivElement>(null);
   const active = strategy === "shared" || strategy === "baked";
 
@@ -125,7 +125,7 @@ export function ListPlane({
     observer.observe(scroller);
 
     return () => observer.disconnect();
-  }, [active, strategy, radius, zoom, layoutKey, plates, plateShape, credentials, contentRef, scrollerRef]);
+  }, [active, strategy, radius, zoom, layoutKey, plates, plateShape, lead, contentRef, scrollerRef]);
 
   if (!active) return null;
   return (

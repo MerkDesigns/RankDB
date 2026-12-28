@@ -69,6 +69,8 @@ const MIN_HEIGHT = 520;
 const UNBOUNDED = 100_000;
 let lockKey = "";
 let fitFrame = 0;
+let fitting: Promise<void> | null = null;
+let fitAgain = false;
 
 /**
  * Locks the window to the layout's rendered width (frame × UI scale): never empty space on the
@@ -77,8 +79,26 @@ let fitFrame = 0;
  * Size limits apply to the whole window, including the invisible resize borders Windows keeps
  * around even a frameless window, while setSize sets the webview area. The border allowance is
  * measured and added to the limits, or the UI would be clipped by it on the right.
+ *
+ * One fit at a time: it takes several calls to the window, and two running at once could mix their
+ * limits and leave the window at the older width. A change during a fit runs it once more.
  */
-export async function fitWindowToContent(): Promise<void> {
+export function fitWindowToContent(): Promise<void> {
+  if (fitting) {
+    fitAgain = true;
+    return fitting;
+  }
+  fitting = (async () => {
+    do {
+      fitAgain = false;
+      await fitOnce();
+    } while (fitAgain);
+    fitting = null;
+  })();
+  return fitting;
+}
+
+async function fitOnce(): Promise<void> {
   const frame = document.querySelector<HTMLElement>(".frame");
   if (!frame) return;
   const width = Math.ceil(frame.offsetWidth * settingsStore.get().uiScale);

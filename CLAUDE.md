@@ -28,7 +28,7 @@ WebView2's own browser features off (print, find, reload, zoom, DevTools keys, p
 | `npm run installer:build` | RankDB Setup for the published app: `release/RankDB_<version>_installer.exe` (version from `package.json`; unsigned without `TAURI_SIGNING_PRIVATE_KEY`, which only GitHub has). Never run it outside Windows Sandbox: it installs over RankDB |
 | `npm run store:build` | The Microsoft Store package: `release/store/RankDB_<version>.0_x64.msix` (`docs/MICROSOFT_STORE.md`; a separate build with the `store` feature and its own identifier. Never install it outside Windows Sandbox either, and never submit it: Merk uploads by hand) |
 | `npm run check` | Strings, typecheck, production build, `cargo check` |
-| `npm test` | Every test suite: `test:strings`, `test:toasts`, `test:credentials`, `test:scroll`, `test:rust` |
+| `npm test` | Every test suite: `test:strings`, `test:toasts`, `test:credentials`, `test:switching`, `test:scroll`, `test:window`, `test:designs`, `test:rust` |
 | `npm run lint:rust` | Clippy, warnings as errors |
 
 `.github/workflows/check.yml` runs `check`, a release `cargo check`, `lint:rust` and `npm test` on

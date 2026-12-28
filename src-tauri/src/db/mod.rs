@@ -26,6 +26,7 @@ mod groups;
 mod history;
 mod backup;
 mod store_data;
+mod switching;
 mod profiles;
 #[cfg(test)]
 mod upgrade_tests;
@@ -39,6 +40,7 @@ pub use history::*;
 pub use backup::*;
 pub use store_data::StoreImport;
 pub use profiles::*;
+pub use switching::*;
 use migrations::MIGRATIONS;
 
 const FILE_NAME: &str = "rankdb.sqlite3";

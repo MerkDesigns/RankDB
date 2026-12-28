@@ -1,8 +1,7 @@
 import { uiText } from "../text/index";
 import { useSyncExternalStore, type MouseEvent } from "react";
-import { Eye, EyeOff, FolderPlus, History, SlidersHorizontal, UserPlus, type LucideIcon } from "lucide-react";
+import { FolderPlus, History, SlidersHorizontal, UserPlus, type LucideIcon } from "lucide-react";
 import { addAccount, addGroup, useViewedReset } from "../data/rosterStore";
-import { settingsStore, useSettings } from "../data/settingsStore";
 import { markNew, startEditing } from "./editing";
 import { openResetMenu } from "./ResetMenu";
 
@@ -88,20 +87,12 @@ async function addNewGroup() {
   );
 }
 
-/** The header's (or the rail's) action buttons, with live state such as privacy mode. */
+/** The header's (or the rail's) action buttons, with live state such as past ranks. */
 export function useAppActions(): readonly AppAction[] {
-  const privacyMode = useSettings((settings) => settings.privacyMode);
   const viewedReset = useViewedReset();
   return [
     { key: "add-account", title: uiText("toolbar.addAccount"), Icon: UserPlus, onClick: () => void addNewAccount() },
     { key: "add-group", title: uiText("toolbar.addGroup"), Icon: FolderPlus, onClick: () => void addNewGroup() },
-    {
-      key: "privacy",
-      title: privacyMode ? uiText("toolbar.privacy.disableTooltip") : uiText("toolbar.privacy.enableTooltip"),
-      Icon: privacyMode ? EyeOff : Eye,
-      active: privacyMode,
-      onClick: () => settingsStore.set((settings) => ({ privacyMode: !settings.privacyMode })),
-    },
     {
       key: "past-ranks",
       title: viewedReset ? uiText("toolbar.history.activeTooltip") : uiText("toolbar.history.tooltip"),

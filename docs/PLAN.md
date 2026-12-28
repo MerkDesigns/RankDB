@@ -237,6 +237,14 @@ entry whenever we decide not to copy something, so it isn't rebuilt by accident.
 - **Role sorting** covers 6v6 too, and is never saved (a restart shows your own order).
 - **Scrollbar** is a thin overlay that only shows while the pointer is over the window.
 
+### Added
+
+- **Account switching**: a row's first button signs Battle.net in to that account. See
+  `ARCHITECTURE.md`. Still open: trying
+  a new installation and the Microsoft Store build (hidden there until then). Blizzard's EULA
+  (21 March 2024) names no account switchers, but forbids unapproved software for "automated control"
+  of a game "or any other feature of the Platform", which entering the password may fall under.
+
 ### Current scope
 
 Clipboard auto-clear, rank reset, Discord presence, update checks, manual backups and 0.3 export

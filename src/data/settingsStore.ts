@@ -1,5 +1,6 @@
 import { command } from "./backend";
 import { useSyncExternalStore } from "react";
+import { switchingAvailable } from "./switching";
 
 /**
  * The app's settings (the Settings window), saved in the database's `settings` table
@@ -7,15 +8,28 @@ import { useSyncExternalStore } from "react";
  * applies at once and is saved shortly after (a burst of changes is one write).
  */
 
-/** The scene behind the app (Settings → Visuals → Designs): Flat is the base colour, Haze the ambient lights. */
-export type Design = "flat" | "haze";
-export const DESIGNS: readonly Design[] = ["flat", "haze"];
+/** The scene behind the app (Settings → Visuals → Designs); glass/designs.ts gives each its backdrop. */
+export type Design = "flat" | "haze" | "aurora" | "embers" | "ow1-blue" | "ow1-violet";
+export const DESIGNS: readonly Design[] = ["flat", "haze", "aurora", "embers", "ow1-blue", "ow1-violet"];
+
+/** How strongly a design shows over the base colour, in percent (Flat is the base colour alone). */
+export const DESIGN_OPACITY = { min: 10, max: 100, step: 5 } as const;
 
 export interface AppSettings {
   design: Design;
+  designOpacity: number;
+  /** The secret designs were unlocked (secretDesigns.ts). */
+  secretDesigns: boolean;
   /** App accent (toggles, selections); null = RankDB purple. */
   accentColor: string | null;
-  /** Copy-email / copy-password buttons at the start of each row. */
+  /** The button at the start of each row that signs Battle.net in to that account. */
+  showSwitchButton: boolean;
+  /** Also enter the saved password when Battle.net asks for a login (on by default, by request). */
+  signInAutomatically: boolean;
+  /**
+   * Copy-email / copy-password buttons at the start of each row. New installations start without
+   * them, because the account menu copies too (`withCredentialButtons`).
+   */
   showCredentialButtons: boolean;
   /** Currency columns (prisms, coins, credits, competitive and legacy points). */
   showCurrency: boolean;
@@ -57,7 +71,11 @@ export const CLIPBOARD_CLEAR = { min: 5, max: 30, step: 5 } as const;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   design: "haze",
+  designOpacity: 70,
+  secretDesigns: false,
   accentColor: null,
+  showSwitchButton: true,
+  signInAutomatically: true,
   showCredentialButtons: true,
   showCurrency: true,
   showSixV6: true,
@@ -107,7 +125,11 @@ function normalizeSettings(raw: Record<string, unknown>): AppSettings {
   const d = DEFAULT_SETTINGS;
   return {
     design: DESIGNS.includes(raw.design as Design) ? (raw.design as Design) : d.design,
+    designOpacity: Math.round(number(raw.designOpacity, d.designOpacity, DESIGN_OPACITY.min, DESIGN_OPACITY.max)),
+    secretDesigns: bool(raw.secretDesigns, d.secretDesigns),
     accentColor: color(raw.accentColor),
+    showSwitchButton: bool(raw.showSwitchButton, d.showSwitchButton),
+    signInAutomatically: bool(raw.signInAutomatically, d.signInAutomatically),
     showCredentialButtons: bool(raw.showCredentialButtons, d.showCredentialButtons),
     showCurrency: bool(raw.showCurrency, d.showCurrency),
     showSixV6: bool(raw.showSixV6, d.showSixV6),
@@ -126,6 +148,16 @@ function normalizeSettings(raw: Record<string, unknown>): AppSettings {
     badgeEffects: bool(raw.badgeEffects, d.badgeEffects),
     lastSeenVersion: typeof raw.lastSeenVersion === "string" ? raw.lastSeenVersion.slice(0, 32) : null,
   };
+}
+
+/**
+ * Whoever used RankDB before the switch button keeps the credential buttons; a new installation
+ * starts without them, unless it can't switch accounts. `lastSeenVersion` is only missing on a
+ * first start.
+ */
+function withCredentialButtons(raw: Record<string, unknown>): Record<string, unknown> {
+  if (typeof raw.showCredentialButtons === "boolean") return raw;
+  return { ...raw, showCredentialButtons: typeof raw.lastSeenVersion === "string" || !switchingAvailable() };
 }
 
 /* ---------- Persistence ---------- */
@@ -148,7 +180,7 @@ export async function reloadSettings(): Promise<void> {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = null;
   pending = {};
-  state = normalizeSettings(await command<Record<string, unknown>>("load_settings"));
+  state = normalizeSettings(withCredentialButtons(await command<Record<string, unknown>>("load_settings")));
   listeners.forEach((listener) => listener());
 }
 
@@ -168,7 +200,13 @@ function flush() {
 export async function initSettings(): Promise<void> {
   let saved: Record<string, unknown> = {};
   try {
-    saved = await command<Record<string, unknown>>("load_settings");
+    const loaded = await command<Record<string, unknown>>("load_settings");
+    saved = withCredentialButtons(loaded);
+    // Kept, or the next start would take this installation for an older one.
+    if (saved !== loaded) {
+      pending = { showCredentialButtons: saved.showCredentialButtons as boolean };
+      flush();
+    }
   } catch (error) {
     console.error("Could not load settings", error);
   }

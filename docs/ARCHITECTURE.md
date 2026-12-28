@@ -85,7 +85,7 @@ Ported from `../TaskMap-Refactor` (`docs/GLASS-SYSTEM-CONTRACT.md` is the refere
     opaque menu), `Field`/`TextInput`/`TextArea`/`Select`, `Button` (secondary/primary/danger),
     `InlineEdit` (+ `parseAmount`: "1.2k", "1,234"). `ContextMenu` entries: items (optional `aside` icon button),
     submenus (`submenu`: open on hover, click or →), sections (optional `value`), notes, dividers.
-    The account menu follows the old app's: Last edit header, Edit Battletag, Edit Credentials,
+    The account menu follows the old app's, below a line to copy the email or password: Last edit header, Edit Battletag, Edit Credentials,
     Account Info, Games Dodged ›, Move To ›, Delete Account. Toasts: `showToast`/`showError`
     (`src/ui/toasts.ts`, rendered by `ToastStack`, Major glass, bottom right). Styles in
     `styles/controls.css`. Open dialogs through `dialogs.open({ kind, accountId })`.
@@ -143,8 +143,49 @@ Ported from `../TaskMap-Refactor` (`docs/GLASS-SYSTEM-CONTRACT.md` is the refere
   now `DEFAULT_STATE`, `DEFAULT_PICKER`, `DEFAULT_TUNING` and `DEFAULT_TOASTS` (separate from the
   original TaskMap presets). Release builds have no lab and always use these. Fresh lab
   settings and Reset use it; existing saved tuning is preserved. Panel position defaults to auto.
-- **Credential buttons hidden**: account row plates use 13px corners; showing them restores the
-  lab's configured radius. This is a CSS override, not a change to the saved tuning.
+- **No buttons before the name** (switch and credential buttons both off, `data-show-lead`): account
+  row plates use 13px corners; showing either restores the lab's configured radius. This is a CSS
+  override, not a change to the saved tuning.
+- **Account switching** (2026-12-28; `src-tauri/src/battlenet/`, `src/data/battlenet.ts`):
+  the first button of a row signs Battle.net in to that account. It shows a check mark on the
+  signed-in account, a spinner while signing in and a warning while Battle.net needs the user.
+  - **How:** Battle.net signs in to the first email in `Client.SavedAccountNames` in
+    `%APPDATA%\Battle.net\Battle.net.config`, with the login it remembers. `config.rs` puts the email
+    first (backup beside it, `Battle.net.config.rankdb-backup`) while Battle.net is closed, then it's
+    started again. Battle.net lists only 5 emails but keeps the logins of accounts that drop off.
+  - **An account needs a saved login** (registry `UnifiedAuth`, a handful at a time on the user's PC). Without
+    one Battle.net opens its login page with whichever account last used that page, so `login.rs`
+    always puts the right email in (2026-12-28), whatever the setting below says. Logging in once with
+    "Keep me logged in" saves it: an account RankDB signed in to by password still signed in without
+    one 35 minutes and several switches later (2026-12-28).
+  - **Never end Battle.net while it signs in** (`logs.rs`, `wait_until_safe`). It sometimes renews the
+    saved login then (`token-security-checkpoint`); an account whose renewal was cut off was rejected on
+    its next start (`ERROR_TOKEN_NOT_FOUND`). So a quick second click waits a few seconds. The wait
+    itself hasn't been tried on a real renewal yet.
+  - **Commands:** `prepare_switch` reads the email and goes through the `command()` queue; `run_switch`,
+    `finish_switch` and `wait_for_login` wait for Battle.net, so they use `invoke` and run on blocking
+    threads. Each click has a turn, and a newer one cancels it.
+    Clicking the same account again while it signs in, or within 2 seconds, does nothing. Emails and
+    passwords never reach the page: `battlenet_accounts` returns the IDs of the accounts with
+    Battle.net's current email.
+  - **Sign in automatically** (Settings → Misc, on by default, by request) also enters the
+    password. The page is read and filled through Windows accessibility (`page.rs`), so focus and
+    keyboard aren't involved.
+    `login.rs` decides the steps: only on `account.battle.net`, only if the page shows the right
+    account, the password sent once per switch. Codes, captchas, new terms and refused passwords are
+    left to the user. Off, only the account is put right and the password is never read.
+  - A locked master password asks to be unlocked first (the emails are encrypted too). Nothing else
+    asks first, also while Overwatch runs (by request: everyone knows the game keeps its account until
+    it's restarted). Banned accounts have no button; without an email it opens Edit credentials.
+  - **Credential buttons** start hidden on new installations only (`withCredentialButtons`), because the
+    account menu's first line copies the email and password too. That line is always there.
+  - **Test it only with the dev app started from a normal terminal.** Battle.net started (through RankDB)
+    by a packaged app such as the Claude desktop app gets a private copy of the registry and saves
+    its logins there. The two copies then drift apart: a login renewed in one is rejected in the other
+    (`ERROR_TOKEN_NOT_FOUND`), which looks like switching lost it (seen 2026-12-28).
+  - Not offered without Battle.net installed, nor in the Store build (`switching_available`). That build
+    is a packaged app too, so expect the same split there: Battle.net would have to be started outside
+    the package first.
 - **Pointer light** (`src/ui/pointerGlow.ts`, by request instead of hover fills): header and rail
   buttons have no hover highlight of their own. Over a glass bar (header island, rail) a light
   follows the pointer (`GlassLight`, `.glass-light`): one soft radial glow (by request, no
@@ -192,7 +233,8 @@ Ported from `../TaskMap-Refactor` (`docs/GLASS-SYSTEM-CONTRACT.md` is the refere
 - **Settings** (`src/ui/SettingsDialog.tsx`) is copied from the old app's layout.
   - Working: UI scale (five chips under its row, 80/90/100/110/120%, no stepper; other saved
     values snap to the nearest, `UI_SCALE_STEPS`), the Currency and 6v6 column toggles, and
-    privacy mode with visible characters.
+    privacy mode with visible characters (only in Settings, no toolbar button, by request).
+  - Misc starts with account switching and ends with privacy (by request).
   - Data and app-service actions are implemented; see `docs/PLAN.md` for release work.
   - Its values are app settings (`src/data/settingsStore.ts`): one JSON value per key in the
     database's `settings` table (`load_settings`/`save_settings`), saved ~0.1 s after a change.
@@ -238,7 +280,12 @@ Ported from `../TaskMap-Refactor` (`docs/GLASS-SYSTEM-CONTRACT.md` is the refere
       credential_security.rs): enabling, changing or turning off the master password re-encrypts or
       decrypts each copy too, and a copy that can't be converted is deleted, so no copy keeps
       credentials in a weaker mode than the live database.
-    - One running copy (`tauri-plugin-single-instance`): a second start focuses the first.
+    - One running copy (`tauri-plugin-single-instance`): a second start focuses the first. The
+      plugin lets a second copy through when it starts before the first has made its hidden
+      window (two starts in the same millisecond, seen 2026-11-30), so `launch_guard.rs` runs
+      first: its own lock, and a copy that finds it taken waits until the other is up (the plugin
+      then hands over) or gone, at most 10 s, then quits. Tested: 3 × 3 copies started at once,
+      one ran each time.
   - **Optional credential protection** (`src-tauri/src/credential_security.rs`, schema 4;
     `docs/CREDENTIAL-ENCRYPTION.md` is the design). New databases store credentials unencrypted;
     Settings → Data can enable a user-chosen master password for **email and password only**.
@@ -305,6 +352,24 @@ Ported from `../TaskMap-Refactor` (`docs/GLASS-SYSTEM-CONTRACT.md` is the refere
     data migrated; and after publishing, 0.3's own in-app update installed 1.0.0 the same way).
   - **Designs** (Settings → Visuals, by request 2026-11-01; `src/glass/designs.ts`): the app setting
     `design` picks the backdrop, Flat (`flat`, the base colour) or Haze (`ambient`, the default).
+    Aurora (`borealis`; the lab's older `aurora` is something else) and Embers (2026-12-26) are
+    shader scenes in `src/glass/sceneField.ts`. They draw 30 times a second and cost no more than
+    Haze (GPU thread 20–21 ms/s against 26). **Soft light only:** Contour (map lines), Hex and
+    Smoke were tried and rejected the same day, because the rows are see-through and fill the
+    window, so any line or pattern runs through the names and ranks; Rank glow (lights in the best
+    ranks' colours) wasn't kept either. **OW1 Login Blue / Violet** (`ow1-blue`, `ow1-violet`, by
+    request 2026-12-28) are the one exception: Overwatch 1's login screen, large still crystals with
+    faint edges, each lighting up for about a second every 7–10 (measured on a recording: the
+    crystals themselves never move), but darker, with more contrast and
+    with blurred edges by request. The blur is the width of the edges in the shader, not a filter,
+    and lets them draw at half resolution like the others: GPU ~0.95% against ~0.87% for Aurora and
+    Embers (dev, 360 Hz, RTX 5070 Ti; sharp at full resolution it was 1.2%), frame pacing the same.
+    They are an easter egg (by request the same day): hidden until five clicks within a second on
+    "Merk" in the Settings footer (`src/data/secretDesigns.ts`, setting `secretDesigns`). Don't
+    mention them in What's New or the README. **Opacity** (`designOpacity`, 10–100%, 70% by default, the slider under
+    the designs) fades the field's canvas over the base colour (`--design-opacity`, written by
+    `Backdrop` without rendering); it's disabled on Flat. Designs change only the
+    backdrop, never the accent, glass or rows (themes were removed by request).
     The backdrop stays lab state, which the engine and `Backdrop` read; `startDesigns` sets it from
     the setting at startup and on every change. In dev builds a lab-only backdrop (dots, smoke, …)
     survives startup until a design is picked. Previews: Flat is its colour, Haze a still image of
@@ -444,6 +509,7 @@ Ported from `../TaskMap-Refactor` (`docs/GLASS-SYSTEM-CONTRACT.md` is the refere
     Groups move among the top level, SMS and banned rows within their own section. Drop glides
     into the gap, then `moveItem` saves; Escape/cancel glides home. All motion is `translate`/
     `scale` on the existing elements; React re-renders once, after the drop. Off while sorted.
+    The slides are Web Animations, never CSS transitions (see Performance).
   - The lab's List → data source: "Saved accounts" (the database) or "Dummy (unsaved)" (the
     generator's account count and seed, for benchmarks; `npm run bench` switches to it). A fresh
     dev database is seeded with the dummy roster; release builds never seed.
@@ -559,6 +625,16 @@ Ported from `../TaskMap-Refactor` (`docs/GLASS-SYSTEM-CONTRACT.md` is the refere
   and moved rows reuse their paint. It clips to the row, so `overflow-clip-margin` must stay larger
   than any row plate or hover effect that reaches past the row. Group open/close spam went from
   49% late frames to ~0.3%.
+- **Every row is its own layer** (`will-change: translate` on `.row`; during a drag also the other
+  pieces that slide), so rows that move or scroll into view don't repaint the list. Measured
+  2026-12-25 (dev, 357 Hz, dummy roster): group open/close 42% → 18% late frames, scroll p99
+  11 → 8 ms, hover, Settings and the rank picker no worse.
+- **Dragging runs no CSS transition on the list's pieces.** Each time the gap moves nearly every
+  piece slides; as `translate` transitions that restyled the list for 60–100 ms. They are Web
+  Animations now (`slideTo` in `listDrag.ts`). An explicit `inherit` (the row plate's
+  `--pointer-x`) also makes all of a row's children restyle whenever the row's style changes, so
+  the other rows' plates don't inherit during a drag. Same setup, a row dragged inside a group of
+  14: 42 → ~360 fps, slowest frame 103 → 6 ms.
 - **Empty list shells are skipped** (`data-list-shells="empty"`, engine): with zero tint, body,
   shadow and rim their layers are `display: none`; pixel-identical.
 - **Fewer paint effects per row**: an unranked badge's dimming is in its image's filter chain
@@ -638,6 +714,9 @@ Ported from `../TaskMap-Refactor` (`docs/GLASS-SYSTEM-CONTRACT.md` is the refere
   `src-tauri/capabilities/default.json`.
 - **Only the top and bottom edges resize.** `src-tauri/src/resize_edges.rs` remaps Windows' frame
   hit test: side edges become a plain border (no resize cursor), and corners become top or bottom.
+- **The window is fitted one change at a time.** A fit is several calls to the window; two at once
+  could mix their limits and leave it at the older width (a gap beside the rows). A change during a
+  fit runs it once more (`npm run test:window`).
 - **The window width is locked to the layout.** `fitWindowToContent` sets min and max width to
   `.frame` width × UI scale and refits on frame resize, scale change or frame-type change. Height
   stays free. Never add layout that relies on spare width beside the frame.

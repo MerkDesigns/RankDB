@@ -11,10 +11,12 @@ errors. You do not need to find the React component or Rust command that display
 ```text
 1.0.1
 
-A title
+# A title
 Its description. A new line here stays a new line.
 
-Another title
+Another paragraph under it.
+
+# Another title
 Another description.
 
 1.0.0
@@ -24,8 +26,12 @@ Another description.
 - A line that is only a version number (`1.0.1`, or `v1.0.1`) starts that version's notes. Newest
   version first. It shows after updating to that version, so add the new version's notes before
   building it.
-- A blank line starts the next note. The first line of a note is its title; the lines under it
-  are the description, line breaks kept.
+- A line starting with `#` is a title and shown in bold (without the `#`). Everything else is
+  plain text, line breaks kept.
+- A blank line starts a new paragraph.
+- `# [GitHub only] A title` is for something the Microsoft Store version doesn't have (account
+  switching). The Store version leaves out that title and everything under it, up to the next title.
+  The `[GitHub only]` itself is never shown.
 
 The file is grouped by area. Start with `settings` for Settings, `toolbar` for toolbar tooltips,
 `accountMenu` for account actions, `notifications` / `clipboard` for notifications, and `lab` /

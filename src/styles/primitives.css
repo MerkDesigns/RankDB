@@ -239,6 +239,64 @@
   opacity: 0.52;
 }
 
+/* ---------- Slider (primitives/Slider.tsx) ---------- */
+
+.slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider input {
+  --thumb: 16px;
+  width: 170px;
+  height: 22px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Filled up to the thumb's centre. */
+.slider input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--fill)),
+    rgb(255 255 255 / 0.14) 0
+  );
+}
+
+.slider input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #f1f3f7;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  appearance: none;
+}
+
+.slider input:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid rgb(var(--accent-rgb) / 0.6);
+  outline-offset: 2px;
+}
+
+.slider input:disabled {
+  cursor: default;
+}
+
+.slider-value {
+  min-width: 40px;
+  color: var(--tm-text);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 /* ---------- Checkbox (primitives/Checkbox.tsx) ---------- */
 
 .checkbox {

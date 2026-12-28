@@ -1,6 +1,6 @@
 {
   "name": "rankdb",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,12 +21,15 @@
     "check": "npm run check:strings && node scripts/check-version.mjs && tsc --noEmit && vite build && cargo check --manifest-path src-tauri/Cargo.toml --features mcp-development",
     "check:strings": "node scripts/check-strings.mjs",
     "lint:rust": "cargo clippy --manifest-path src-tauri/Cargo.toml --locked --features mcp-development -- -D warnings",
-    "test": "npm run test:strings && npm run test:toasts && npm run test:credentials && npm run test:scroll && npm run test:rust",
+    "test": "npm run test:strings && npm run test:toasts && npm run test:credentials && npm run test:switching && npm run test:scroll && npm run test:window && npm run test:designs && npm run test:rust",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --locked",
-    "test:strings": "node --experimental-vm-modules --test scripts/strings.test.mjs",
+    "test:strings": "node --experimental-vm-modules --test scripts/strings.test.mjs scripts/whats-new.test.mjs",
     "test:toasts": "node --import ./scripts/test-typescript.mjs --test scripts/toasts.test.mjs",
     "test:credentials": "node --experimental-vm-modules --test scripts/credential-security.test.mjs",
+    "test:switching": "node --experimental-vm-modules --test scripts/switching.test.mjs",
     "test:scroll": "node --test scripts/scroll-edge.test.mjs",
+    "test:designs": "node --test scripts/secret-designs.test.mjs",
+    "test:window": "node --experimental-vm-modules --test scripts/window-fit.test.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

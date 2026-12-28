@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import {
   Ban,
   Check,
+  Copy,
   FolderClosed,
   FolderMinus,
   Gamepad2,
@@ -28,7 +29,7 @@ import {
   setGamesDodged,
   useRoster,
 } from "../data/rosterStore";
-import { copyShare } from "../data/copy";
+import { copySecret, copyShare } from "../data/copy";
 import { refreshProfile } from "../data/profiles";
 import { useSettings } from "../data/settingsStore";
 import { showError } from "./toasts";
@@ -90,6 +91,26 @@ export function AccountMenu() {
   const account = findAccount(accountId);
   const dodged = account?.gamesDodged ?? 0;
   const entries: MenuEntry[] = [
+    // Always here, so the rows' credential buttons can be hidden (Settings → Visuals).
+    {
+      pair: [
+        {
+          key: "copy-email",
+          label: uiText("common.email"),
+          Icon: Copy,
+          disabled: !account?.hasEmail,
+          onSelect: () => account && void copySecret(account, "email"),
+        },
+        {
+          key: "copy-password",
+          label: uiText("common.password"),
+          Icon: Copy,
+          disabled: !account?.hasPassword,
+          onSelect: () => account && void copySecret(account, "password"),
+        },
+      ],
+    },
+    MENU_DIVIDER,
     {
       section: uiText("accountMenu.lastEditLabel"),
       value: account?.lastRankChangeAt ? LAST_EDIT.format(new Date(account.lastRankChangeAt)) : uiText("common.never"),

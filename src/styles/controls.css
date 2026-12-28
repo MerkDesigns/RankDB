@@ -294,6 +294,29 @@
   flex: 1;
 }
 
+/* Two items side by side (copy email | copy password). */
+.context-menu-pair {
+  display: flex;
+  align-items: center;
+}
+
+.context-menu-pair > .context-menu-item {
+  flex: 1;
+  justify-content: center;
+}
+
+.context-menu-pair .context-menu-label {
+  flex: none;
+}
+
+.context-menu-pair-divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin-inline: 2px;
+  background: rgb(255 255 255 / 0.12);
+}
+
 .context-menu-aside {
   justify-content: center;
   width: 32px;
@@ -601,9 +624,12 @@
 
 /* ---------- Drag to reorder (ui/listDrag.ts, TaskMap's canvas browser motion) ---------- */
 
-/* Everything else slides to open the gap (TaskMap: 190 ms, easeOutQuart). */
-.list-content[data-reordering] :is(.row, .group, .group-head, .group-rule, .group-empty, .section-divider) {
-  transition: translate 190ms cubic-bezier(0.25, 1, 0.5, 1);
+/* Everything else slides to open the gap (TaskMap: 190 ms, easeOutQuart) by Web Animations in
+   listDrag.ts. No translate transition here: starting one on every row restyled the list for up to
+   100 ms each time the gap moved. Everything that slides keeps its own layer for the whole drag
+   (rows always have one, app.css), so nothing is repainted each time a slide starts or stops. */
+.list-content[data-reordering] :is(.group, .group-head, .group-rule, .group-empty, .section-divider) {
+  will-change: translate;
 }
 
 .list-content[data-reordering] {
@@ -644,9 +670,13 @@
   z-index: 2;
 }
 
-/* No hover plates on the other rows mid-drag. */
-.list-content[data-reordering] .row:not([data-held]):hover::before {
+/* No hover plates on the other rows mid-drag, so their pointer position isn't inherited either
+   (app.css): an explicit `inherit` makes every child of a row restyle whenever the row moves. */
+.list-content[data-reordering] .row:not([data-held])::before {
   --row-hover: 0;
+  --pointer-x: 0px;
+  --pointer-y: 0px;
+  --glow-clip: 0px;
 }
 
 /* A group being dragged is shown collapsed (its rows close up underneath while it is held). */

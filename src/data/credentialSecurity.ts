@@ -20,6 +20,10 @@ export function publishCredentialSecurity(next: CredentialSecurity) {
   state = next;
   listeners.forEach((listener) => listener());
 }
+/** Told whenever protection or the lock was read or changed. */
+export function subscribeCredentialSecurity(listener: () => void) {
+  listeners.add(listener);
+}
 export function refreshCredentialSecurity(): Promise<CredentialSecurity> {
   if (!loading) {
     const started = revision;

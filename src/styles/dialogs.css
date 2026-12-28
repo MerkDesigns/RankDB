@@ -538,6 +538,7 @@
   letter-spacing: 0.18em;
   text-align: center;
   text-transform: uppercase;
+  user-select: none;
 }
 
 /* ---------- Rank picker ----------
@@ -991,7 +992,7 @@
   }
 }
 
-/* An active header/rail action (e.g. privacy mode on). */
+/* An active header/rail action (e.g. past ranks on screen). */
 .icon-button[data-active] {
   color: var(--accent);
 }

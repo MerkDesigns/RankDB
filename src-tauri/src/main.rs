@@ -1,10 +1,12 @@
 // Prevents an additional console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod battlenet;
 mod clipboard;
 mod credential_security;
 mod db;
 mod discord;
+mod launch_guard;
 mod legacy;
 #[cfg(debug_assertions)]
 mod lab_settings;
@@ -94,6 +96,9 @@ fn open_battlenet() -> Result<(), String> {
 }
 
 fn main() {
+    let context = tauri::generate_context!();
+    // Two starts at the same moment could both get past the single-instance plugin.
+    launch_guard::wait_for_running_copy(&context.config().identifier);
     // The dummy-roster command exists only in development builds.
     #[cfg(debug_assertions)]
     let builder = tauri::Builder::default().invoke_handler(tauri::generate_handler![
@@ -146,6 +151,12 @@ fn main() {
         db::list_season_resets,
         db::get_season_reset,
         open_battlenet,
+        db::battlenet_accounts,
+        db::prepare_switch,
+        battlenet::switching_available,
+        battlenet::run_switch,
+        battlenet::finish_switch,
+        battlenet::wait_for_login,
         db::season_reset,
         db::undo_season_reset,
         db::set_games_dodged,
@@ -205,6 +216,12 @@ fn main() {
         db::list_season_resets,
         db::get_season_reset,
         open_battlenet,
+        db::battlenet_accounts,
+        db::prepare_switch,
+        battlenet::switching_available,
+        battlenet::run_switch,
+        battlenet::finish_switch,
+        battlenet::wait_for_login,
         db::season_reset,
         db::undo_season_reset,
         db::set_games_dodged,
@@ -251,6 +268,9 @@ fn main() {
             .unwrap_or_default()
         })
         .setup(|app| {
+            if let Some(switcher) = battlenet::Switcher::real() {
+                app.manage(std::sync::Arc::new(switcher));
+            }
             // A database that can't be opened (damaged, from a newer version) doesn't stop the app:
             // it shows the problem instead of the list, and the file stays untouched.
             match db::open(app.handle()) {
@@ -293,7 +313,7 @@ fn main() {
     );
 
     builder
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while running RankDB")
         .run(|app, event| {
             // Everything written ends up in the database file itself, not only its log.

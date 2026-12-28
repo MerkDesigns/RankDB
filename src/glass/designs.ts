@@ -2,7 +2,15 @@ import { settingsStore, type Design } from "../data/settingsStore";
 import { labStore, type BackdropId } from "../lab/store";
 
 /** The backdrop each design shows. */
-export const DESIGN_BACKDROPS: Readonly<Record<Design, BackdropId>> = { flat: "flat", haze: "ambient" };
+export const DESIGN_BACKDROPS: Readonly<Record<Design, BackdropId>> = {
+  flat: "flat",
+  haze: "ambient",
+  // The lab's own "aurora" is older: still blobs over dots.
+  aurora: "borealis",
+  embers: "embers",
+  "ow1-blue": "ow1-blue",
+  "ow1-violet": "ow1-violet",
+};
 
 /**
  * Keeps the backdrop on the chosen design (Settings → Visuals → Designs). The backdrop itself stays

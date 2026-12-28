@@ -16,6 +16,7 @@ It helps you keep ranks, notes, currencies, login details, and account status or
 
 - Easy access copy Battletag button next to account name
 - Credential manager with autodelete from copy-paste. (Password and E-Mail, kept out of clipboard history, optionally protected with a master password)
+- Switch the Battle.net app to another account with one click (GitHub version only, needs Battle.net installed)
 - Track Tank, Damage, Support, and 6v6 ranks
 - Mark ranks as predicted (P) and track your placement match progress
 - Reset Rank button on actual full on rank reset. (resets all ranks for all accounts and keeps previous ranks, viewable from the toolbar; the latest reset can be undone)

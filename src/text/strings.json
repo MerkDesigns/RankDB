@@ -21,7 +21,17 @@
       "accessibleLabel": "Settings sections"
     },
     "footer": {
-      "author": "Made by Merk · v{version}"
+      "madeBy": "Made by",
+      "author": "Merk",
+      "version": "· v{version}"
+    },
+    "switchButton": {
+      "label": "Switch button",
+      "description": "Sign Battle.net in to an account with one click"
+    },
+    "signInAutomatically": {
+      "label": "Sign in automatically",
+      "description": "Enter the saved password when Battle.net asks for a login"
     },
     "credentialButtons": {
       "label": "Credential buttons",
@@ -112,7 +122,7 @@
     },
     "discordActivity": {
       "label": "Activity text",
-      "description": "Your own line instead of the default one"
+      "description": ""
     },
     "updates": {
       "check": "Check for updates",
@@ -123,6 +133,7 @@
     "sections": {
       "columns": "Columns",
       "credentialProtection": "Credential protection",
+      "switching": "Account switching",
       "privacy": "Privacy",
       "backup": "Backup",
       "oldApp": "RankDB 0.3",
@@ -154,23 +165,37 @@
     },
     "designs": {
       "flat": "Flat",
-      "haze": "Haze"
+      "haze": "Haze",
+      "aurora": "Aurora",
+      "embers": "Embers",
+      "ow1Blue": "OW1 Login Blue",
+      "ow1Violet": "OW1 Login Violet",
+      "unlocked": {
+        "title": "Secret designs unlocked",
+        "message": "OW1 Login Blue and OW1 Login Violet are in Settings > Visuals."
+      }
+    },
+    "designOpacity": {
+      "label": "Opacity",
+      "value": "{percent}%"
     }
   },
   "toolbar": {
     "groupDefaultName": "New group",
     "addAccount": "Add account",
     "addGroup": "Add group",
-    "privacy": {
-      "disableTooltip": "Privacy mode is on: show names",
-      "enableTooltip": "Privacy mode: hide names"
-    },
     "history": {
       "activeTooltip": "Showing past ranks",
       "tooltip": "Past ranks"
     }
   },
   "accountRows": {
+    "switchAccount": {
+      "ready": "Switch Battle.net to this account",
+      "working": "Switching",
+      "current": "Signed in to Battle.net",
+      "attention": "Battle.net needs you to finish signing in"
+    },
     "copyEmail": "Copy email",
     "noEmailSaved": "No email saved",
     "copyPassword": "Copy password",
@@ -383,6 +408,15 @@
     "clipboardSuperseded": "Clipboard updated again.",
     "dismiss": "Dismiss notification",
     "region": "Notifications"
+  },
+  "switching": {
+    "failed": "Could not switch the account",
+    "attention": "Finish signing in to Battle.net",
+    "needsLogin": "Battle.net has no saved login for this account. Enter its password and tick \"Keep me logged in\".",
+    "needsPassword": "No password is saved for this account.",
+    "refused": "Battle.net didn't accept the login. Check the saved password.",
+    "needsTerms": "Battle.net wants you to accept its terms first.",
+    "needsUser": "Battle.net asks for a code or another check."
   },
   "clipboard": {
     "dummy": {
@@ -636,7 +670,11 @@
       "aurora": "Aurora",
       "auroraAnimated": "Aurora (animated)",
       "smoke": "Smoke",
-      "ambient": "Ambient"
+      "ambient": "Ambient",
+      "borealis": "Aurora (northern lights)",
+      "embers": "Embers",
+      "ow1Blue": "OW1 login (blue)",
+      "ow1Violet": "OW1 login (violet)"
     },
     "windowChrome": {
       "nativeDescription": "The Windows title bar.",
@@ -838,6 +876,18 @@
     },
     "discord": {
       "workerStopped": "Discord presence stopped."
+    },
+    "battlenet": {
+      "notInstalled": "Couldn't find Battle.net on this PC.",
+      "noSettings": "Battle.net has no settings yet. Open it once, then try again.",
+      "invalidEmail": "This account's saved email isn't valid. Check it with Edit credentials.",
+      "unexpectedSettings": "Battle.net's settings look different than expected. Nothing was changed.",
+      "settingsReadFailed": "Could not read Battle.net's settings: {error}",
+      "settingsWriteFailed": "Could not change Battle.net's settings: {error}",
+      "wontClose": "Battle.net wouldn't close. If it runs as administrator, close it yourself first.",
+      "startFailed": "Could not start Battle.net: {error}",
+      "loginPageChanged": "Battle.net's login page changed. Finish signing in there.",
+      "loginPageFailed": "Could not fill in Battle.net's login page: {error}"
     },
     "storeUpdates": {
       "checkFailed": "The Microsoft Store could not be reached.",

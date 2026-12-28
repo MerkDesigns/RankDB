@@ -1,4 +1,5 @@
 import { DEFAULT_ACCENT, settingsStore, type AppSettings } from "../data/settingsStore";
+import { showsSwitchButton } from "../data/switching";
 import { labStore, type LabState } from "../lab/store";
 import { resolveBackdrop } from "./backdrops";
 import { bakeBackdrop } from "./bake";
@@ -233,9 +234,16 @@ export function positionBakedElements() {
 
 /* ---------- Columns ---------- */
 
+/** The row's first buttons: switch account, copy email and copy password. 0 hides the column. */
+function leadWidth(state: AppSettings): number {
+  const buttons = (showsSwitchButton(state) ? 1 : 0) + (state.showCredentialButtons ? 2 : 0);
+  // One button alone is a circle as tall as the pill (42px, with its 3px sides).
+  return buttons === 1 ? 48 : buttons * 46;
+}
+
 /** Track widths in px, in order. Each gets [name-start] … [name-end] lines for placement. */
 const COLUMNS = [
-  { name: "lead", width: 92, setting: "showCredentialButtons" },
+  { name: "lead", width: leadWidth },
   { name: "name", width: 236 },
   { name: "ranks", width: 344 },
   { name: "sixv6", width: 114, setting: "showSixV6" },
@@ -255,21 +263,22 @@ function applyColumns(state: AppSettings) {
   let width = 0;
   let shown = 0;
   for (const column of COLUMNS) {
-    const visible = !("setting" in column) || state[column.setting];
+    const columnWidth = typeof column.width === "function" ? column.width(state) : column.width;
+    const visible = columnWidth > 0 && (!("setting" in column) || state[column.setting]);
     if (!visible) {
       pendingNames.push(`${column.name}-start`, `${column.name}-end`);
       continue;
     }
     pendingNames.push(`${column.name}-start`);
-    parts.push(`[${pendingNames.join(" ")}] ${column.width}px`);
+    parts.push(`[${pendingNames.join(" ")}] ${columnWidth}px`);
     pendingNames = [`${column.name}-end`];
-    width += column.width;
+    width += columnWidth;
     shown += 1;
   }
   parts.push(`[${pendingNames.join(" ")}]`);
   root.style.setProperty("--cols", parts.join(" "));
   root.style.setProperty("--grid-w", `${width + COLUMN_GAP * (shown - 1)}px`);
-  root.dataset.showCredentials = String(state.showCredentialButtons);
+  root.dataset.showLead = String(leadWidth(state) > 0);
   root.dataset.showSixv6 = String(state.showSixV6);
   root.dataset.showCurrency = String(state.showCurrency);
 }
@@ -392,6 +401,7 @@ function sync(state: EngineState) {
   }
   if (
     !previous ||
+    previous.showSwitchButton !== state.showSwitchButton ||
     previous.showCredentialButtons !== state.showCredentialButtons ||
     previous.showSixV6 !== state.showSixV6 ||
     previous.showCurrency !== state.showCurrency

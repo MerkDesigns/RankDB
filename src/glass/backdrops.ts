@@ -1,4 +1,5 @@
 import type { BackdropId } from "../lab/store";
+import type { SceneId } from "./sceneField";
 
 export interface Blob {
   /** Centre as a fraction of the window. */
@@ -15,9 +16,11 @@ export interface BackdropSpec {
   readonly dots: { readonly spacing: number; readonly radius: number; readonly alpha: number } | null;
   readonly blobs: readonly Blob[];
   readonly animated: boolean;
-  /** Drawn by a WebGL field over the base colour (glass/smokeField.ts); bakes show only the base. */
-  readonly field: "smoke" | "ambient" | null;
+  /** Drawn by a WebGL field over the base colour (smokeField, ambientField, sceneField); bakes show only the base. */
+  readonly field: "smoke" | "ambient" | SceneId | null;
 }
+
+const scene = (field: SceneId, base: string): BackdropSpec => ({ base, dots: null, blobs: [], animated: true, field });
 
 /** Rank colours, so the glass picks up the same hues as the badges. */
 const MASTER: Blob["rgb"] = [139, 92, 246];
@@ -59,6 +62,10 @@ export const BACKDROP_SPECS: Record<BackdropId, BackdropSpec> = {
   },
   smoke: { base: "#06070b", dots: null, blobs: [], animated: true, field: "smoke" },
   ambient: { base: "#06070b", dots: null, blobs: [], animated: true, field: "ambient" },
+  borealis: scene("borealis", "#05080c"),
+  embers: scene("embers", "#0a0707"),
+  "ow1-blue": scene("ow1-blue", "#0b0d17"),
+  "ow1-violet": scene("ow1-violet", "#0e0b1b"),
 };
 
 /** The backdrop as drawn: its spec with the user's base colour, when one is set. */

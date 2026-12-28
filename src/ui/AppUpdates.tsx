@@ -51,6 +51,8 @@ async function reportOldAppImport(): Promise<boolean> {
   try {
     const summary = await command<{ accounts: number } | null>("take_old_app_import");
     if (summary) {
+      // They come with the credential buttons they know (hidden on other new installations).
+      settingsStore.set({ showCredentialButtons: true });
       showToast({ tone: "success", title: uiText("oldApp.imported.title"), message: uiText("oldApp.imported.description", { count: summary.accounts }) });
     }
     return summary !== null;
@@ -122,10 +124,10 @@ export function WhatsNewDialog() {
           <section key={entry.version}>
             <h3 className="history-heading">{uiText("updates.versionPrefix")}{entry.version}</h3>
             <ul>
-              {entry.items.map((item) => (
-                <li key={item.title}>
-                  <strong>{item.title}</strong>
-                  <span>{item.description}</span>
+              {entry.items.map((item, index) => (
+                <li key={index}>
+                  {item.title && <strong>{item.title}</strong>}
+                  {item.description && <span>{item.description}</span>}
                 </li>
               ))}
             </ul>

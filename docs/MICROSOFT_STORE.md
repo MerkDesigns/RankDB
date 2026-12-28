@@ -16,7 +16,7 @@ by hand.
 
 ## How the Store build differs
 
-It is the same source and the same app. Three things are different, all decided when it is built:
+It is the same source and the same app. These things are different, all decided when it is built:
 
 - **Rust: the `store` feature** (`src-tauri/Cargo.toml`). The GitHub updater plugin isn't
   registered, `updates_enabled` is always false, and the first start copies the data of a RankDB
@@ -30,7 +30,10 @@ It is the same source and the same app. Three things are different, all decided 
   and, if so, offers to open RankDB's Store page, where the Store's own Update button is. RankDB
   downloads and installs nothing itself.
 
-`scripts/build-store.mjs` sets all three; there is no switch at run time.
+- **No account switching** (`switching_available`): see `ARCHITECTURE.md`. What's New leaves out what
+  is marked `[GitHub only]` (`docs/EDITING-TEXT.md`). Don't mention it in the Store listing.
+
+`scripts/build-store.mjs` sets this up; there is no switch at run time.
 
 ## One-time setup
 
@@ -230,7 +233,8 @@ that made it, so keep both versions up to date before moving.
   by a single character are rejected at upload. Copy them, don't type them.
 - **Version not higher**, or a last part that isn't 0.
 - **`runFullTrust` without an explanation.** Fill in the restricted-capabilities note.
-- **No privacy policy** for an app that stores account logins.
+- **No privacy policy** for an app that stores account logins, or one that is out of date: Store
+  policy 10.5.1 wants it kept up to date with new features. Check `PRIVACY.md` with every release.
 - **The package is signed.** Upload the unsigned one, not the `_test` one: its test certificate
   and its publisher won't match.
 - **WebView2.** RankDB needs the WebView2 runtime. Windows 11 has it; on Windows 10 it normally

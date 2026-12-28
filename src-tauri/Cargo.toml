@@ -1,6 +1,6 @@
 [package]
 name = "rankdb"
-version = "1.0.3"
+version = "1.0.4"
 description = "RankDB rewrite"
 authors = ["Merk"]
 edition = "2021"
@@ -45,7 +45,8 @@ discord-rich-presence = "=1.1.0"
 # Bundled SQLite: the data store (src/db.rs).
 rusqlite = { version = "=0.40.2", features = ["bundled", "backup"] }
 serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
+# Keeps the order of keys: Battle.net's config is changed in one place and written back (src/battlenet/).
+serde_json = { version = "=1.0.154", features = ["preserve_order"] }
 tauri = { version = "=2.12.4", features = [] }
 tauri-plugin-mcp-bridge = { version = "=0.13.1", optional = true }
 
@@ -69,6 +70,14 @@ windows = { version = "=0.62.2", features = [
   "Win32_System_DataExchange",
   "Win32_System_Memory",
   "Win32_System_Ole",
+  # The launch lock that keeps two simultaneous starts from both running (src/launch_guard.rs).
+  "Win32_System_Threading",
+  # Switching the Battle.net account: its processes, install folder and login page (src/battlenet/).
+  "Win32_System_Com",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_Registry",
+  "Win32_System_Variant",
+  "Win32_UI_Accessibility",
   "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
 ] }
